@@ -32,6 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 
-.mvn/wrapper/
+*/.mvn/wrapper/
+*/protoc.exe
 
-src/main/protoc.exe
+protocol-buffers-example/src/main/protoc.exe
+grpc-example/src/main/protoc.exe

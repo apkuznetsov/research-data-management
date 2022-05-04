@@ -22,6 +22,11 @@
     <dependencies>
         <dependency>
             <groupId>ssau.kuznetsov</groupId>
+            <artifactId>ddss-api</artifactId>
+            <version>${ddss.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ssau.kuznetsov</groupId>
             <artifactId>ddss-data</artifactId>
             <version>${ddss.version}</version>
         </dependency>
@@ -34,6 +39,12 @@
             <groupId>ssau.kuznetsov</groupId>
             <artifactId>ddss-security</artifactId>
             <version>${ddss.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.3.4</version>
         </dependency>
     </dependencies>
 

@@ -1,7 +1,7 @@
 package ddss.device.api;
 
-import ddss.device.domain.Data;
-import ddss.device.domain.Feedback;
+import ddss.common.dto.Data;
+import ddss.common.dto.Feedback;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -13,7 +13,7 @@ import java.util.List;
 
 import static ddss.device.DdssDeviceProps.STORAGE_DOWNLOAD_ALL_URL;
 import static ddss.device.DdssDeviceProps.STORAGE_UPLOAD_URL;
-import static ddss.device.api.HttpClient.createHeaders;
+import static ddss.common.http.BasicAuth.createHeaders;
 import static ddss.device.api.HttpClient.httpClient;
 
 public class StorageInteractionController {

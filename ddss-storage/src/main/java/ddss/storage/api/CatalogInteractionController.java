@@ -1,7 +1,7 @@
 package ddss.storage.api;
 
 import ddss.storage.DdssStorageProps;
-import ddss.storage.domain.AvailableMegabytesNumber;
+import ddss.common.dto.AvailableMegabytesNumber;
 import ddss.storage.domain.CatalogUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,7 +33,9 @@ public class CatalogInteractionController {
 
     @GetMapping(value = "/available-megabytes")
     public ResponseEntity<AvailableMegabytesNumber> getAvailableMegabytes(@AuthenticationPrincipal CatalogUser user) {
-        if (!user.getUsername().equals(props.getAdminUsername()))
+        // The endpoint is permitAll in SecurityConfig and authenticates the admin manually;
+        // anonymous requests have no principal at all.
+        if (user == null || !user.getUsername().equals(props.getAdminUsername()))
             return new ResponseEntity<>(null, HttpStatus.UNAUTHORIZED);
 
         return new ResponseEntity<>(

@@ -1,10 +1,10 @@
 package ddss.storage;
 
 import com.google.protobuf.InvalidProtocolBufferException;
-import ddss.device.proto.Person;
-import ddss.device.proto.SensorsData;
-import ddss.storage.domain.Data;
-import ddss.storage.domain.Feedback;
+import ddss.storage.proto.Person;
+import ddss.common.proto.SensorsData;
+import ddss.common.dto.Data;
+import ddss.common.dto.Feedback;
 import org.flywaydb.test.annotation.FlywayTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,32 +1,30 @@
-version: '2.2'
-
 services:
   app:
     image: 'ddss-catalog:latest'
     build:
-      context: .
+      context: ../..
+      dockerfile: ddss-deployment/ddss-catalog/Dockerfile
     container_name: ddss-catalog-app
-    networks:
-      - my-net
     ports:
       - '8080:8080'
     depends_on:
-      - db
-    command: sh -c './wait-for host:5432'
+      db:
+        condition: service_healthy
     env_file:
       - vars-spring.env
-          
+
   db:
     image: 'postgres:14.2-alpine'
     container_name: ddss-catalog-db
-    networks:
-      - my-net
     ports:
       - '5432:5432'
-    command: -p 5432
+    environment:
+      # Single source of truth for the DB name; matches the JDBC URL in vars-spring.env.
+      POSTGRES_DB: ddss_catalog
     env_file:
       - vars-postgres.env
-
-networks:
-  my-net:
-    external: true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d ddss_catalog"]
+      interval: 5s
+      timeout: 3s
+      retries: 12

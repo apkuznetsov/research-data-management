@@ -1,19 +1,20 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Identity;
 
 namespace WebappDb
 {
-    public partial class Users
+    // Application user identity is managed by ASP.NET Core Identity
+    // (hashed passwords, security stamp). UserName is the e-mail address.
+    public partial class Users : IdentityUser<int>
     {
         public Users()
         {
             UserExperiments = new HashSet<UserExperiments>();
         }
 
-        public int UserId { get; set; }
-        public string Email { get; set; }
-        public string Password { get; set; }
-        public string Surname { get; set; }
-        public string Forename { get; set; }
+        public string Surname { get; set; } = string.Empty;
+
+        public string Forename { get; set; } = string.Empty;
 
         public virtual ICollection<UserExperiments> UserExperiments { get; set; }
     }

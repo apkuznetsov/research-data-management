@@ -1,33 +1,42 @@
 package ddss.catalog.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+public class SecurityConfig {
 
-    @Autowired
-    private CatalogUserService catalogUserService;
+    private final CatalogUserService catalogUserService;
+
+    public SecurityConfig(CatalogUserService catalogUserService) {
+        this.catalogUserService = catalogUserService;
+    }
 
     @Bean
     public BCryptPasswordEncoder bCryptPasswordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    @Override
-    public void configure(AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(catalogUserService).passwordEncoder(bCryptPasswordEncoder());
+    @Bean
+    public DaoAuthenticationProvider daoAuthenticationProvider() {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(catalogUserService);
+        provider.setPasswordEncoder(bCryptPasswordEncoder());
+        return provider;
     }
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // CSRF is disabled by design: this service exposes an HTTP Basic API for
+        // non-browser clients (the device CLI and Catalog-to-Storage calls), and it
+        // renders no state-changing HTML forms. Revisit this if a browser client is
+        // ever attached to this service directly.
         http.csrf().disable().authorizeRequests()
                 .antMatchers("/js/**", "/error**", "/cat/register").permitAll()
                 .anyRequest().authenticated()
@@ -35,5 +44,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .httpBasic();
 
         http.headers().frameOptions().disable();
+        return http.build();
     }
 }

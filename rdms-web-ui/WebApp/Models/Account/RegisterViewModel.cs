@@ -1,10 +1,11 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Webapp.Models
+namespace Webapp.Models.Account
 {
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "Не указана эл. почта")]
+        [EmailAddress(ErrorMessage = "Некорректная эл. почта")]
         public string Email { get; set; }
 
         [Required(ErrorMessage = "Не указан пароль")]

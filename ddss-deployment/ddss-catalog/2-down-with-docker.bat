@@ -1,3 +1,2 @@
 @ECHO OFF
-docker-compose down
-pause
+docker compose down -v

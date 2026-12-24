@@ -5,6 +5,8 @@ import ddss.catalog.data.CatalogRecordRepository;
 import ddss.catalog.data.CatalogUserRepository;
 import ddss.catalog.data.CatalogWithStorageRecordRepository;
 import ddss.catalog.domain.*;
+import ddss.common.dto.CatalogStorageDto;
+import ddss.common.dto.AvailableMegabytesNumber;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -12,11 +14,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
 import static ddss.catalog.api.HttpClient.client;
-import static ddss.catalog.api.HttpClient.createHeaders;
+import static ddss.common.http.BasicAuth.createHeaders;
 
 @Controller
 @RequestMapping("/cat/storage")
@@ -45,7 +48,7 @@ public class StorageInteractionController {
     }
 
     @GetMapping(path = "/available/{id}")
-    public ResponseEntity<CatalogStorage> getAvailableStorageAndPrepareUploading(
+    public ResponseEntity<CatalogStorageDto> getAvailableStorageAndPrepareUploading(
             @PathVariable int id, @AuthenticationPrincipal CatalogUser user) {
 
         List<CatalogUser> storageUsers = userRepo.findAllByIsStorage(true);
@@ -65,9 +68,9 @@ public class StorageInteractionController {
         }
 
         CatalogUser availableStorageUser = availableStorageUserResponse.getBody();
-        CatalogStorage availableStorage = null;
+        CatalogStorageDto availableStorage = null;
         if (availableStorageUser != null) {
-            availableStorage = new CatalogStorage(availableStorageUser.getId(), availableStorageUser.getAbout(),
+            availableStorage = new CatalogStorageDto(availableStorageUser.getId(), availableStorageUser.getAbout(),
                     availableStorageUser.getIpAddress(), availableStorageUser.getPort());
         }
 
@@ -78,9 +81,15 @@ public class StorageInteractionController {
         AvailableMegabytesNumber result;
         for (CatalogUser storage : storageUsers) {
 
-            ResponseEntity<AvailableMegabytesNumber> response = client
-                    .exchange(storage + props.getAvailableMegabytesUrl(),
-                            HttpMethod.GET, request, AvailableMegabytesNumber.class);
+            ResponseEntity<AvailableMegabytesNumber> response;
+            try {
+                response = client
+                        .exchange(storage + props.getAvailableMegabytesUrl(),
+                                HttpMethod.GET, request, AvailableMegabytesNumber.class);
+            } catch (RestClientException unreachable) {
+                // A single offline storage must not fail the whole availability query.
+                continue;
+            }
             result = response.getBody();
             if (result == null) {
                 continue;
@@ -95,7 +104,7 @@ public class StorageInteractionController {
     }
 
     @GetMapping(path = "/record/{id}")
-    public ResponseEntity<CatalogStorage> getStorageByCatalogRecordId(
+    public ResponseEntity<CatalogStorageDto> getStorageByCatalogRecordId(
             @PathVariable int id, @AuthenticationPrincipal CatalogUser user) {
 
         CatalogWithStorageRecord withStorageRecord = withStorageRecordRepo
@@ -112,7 +121,7 @@ public class StorageInteractionController {
         }
 
         return new ResponseEntity<>(
-                new CatalogStorage(storage.getId(), storage.getAbout(),
+                new CatalogStorageDto(storage.getId(), storage.getAbout(),
                         storage.getIpAddress(), storage.getPort()),
                 HttpStatus.OK);
     }

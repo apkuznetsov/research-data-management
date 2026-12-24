@@ -2,9 +2,9 @@ package ddss.storage.api;
 
 import ddss.storage.data.DepositRepository;
 import ddss.storage.domain.CatalogUser;
-import ddss.storage.domain.Data;
+import ddss.common.dto.Data;
 import ddss.storage.domain.Deposit;
-import ddss.storage.domain.Feedback;
+import ddss.common.dto.Feedback;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

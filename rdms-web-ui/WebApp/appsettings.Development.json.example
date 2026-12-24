@@ -1,0 +1,12 @@
+{
+  "ConnectionStrings": {
+    "WebappDbConnection": "Host=localhost;Port=5432;Database=webappdb;Username=CHANGE_ME;Password=CHANGE_ME"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Microsoft.Hosting.Lifetime": "Information"
+    }
+  }
+}

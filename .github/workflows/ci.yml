@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  java-build:
+    name: DDSS build+package (Java 17)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build all modules
+        run: mvn -B -DskipTests package
+
+  java-it:
+    name: DDSS integration tests (Testcontainers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run catalog/storage integration tests
+        run: mvn -B -pl ddss-catalog,ddss-storage -am test
+
+  rdms-build:
+    name: RDMS build (.NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+      - name: Restore client-side libraries
+        run: |
+          dotnet tool install -g Microsoft.Web.LibraryManager.Cli
+          cd rdms-web-ui && libman restore
+      - name: Build solution
+        run: dotnet build rdms-web-ui/WebApp/Webapp.sln
+      - name: Run RDMS tests (PostgreSQL via Testcontainers)
+        run: dotnet test rdms-web-ui/RdmsTests/RdmsTests.csproj --nologo

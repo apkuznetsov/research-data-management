@@ -1,4 +1,4 @@
-﻿@model Webapp.Models.LoginViewModel
+﻿@model Webapp.Models.Account.LoginViewModel
 
 @{
     ViewData["Title"] = "Вход";
@@ -14,7 +14,7 @@
 
             <div class="form-group">
                 <label asp-for="Email" class="control-label">Эл. почта</label>
-                <input type="text" asp-for="Email" class="form-control" />
+                <input type="email" asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
 

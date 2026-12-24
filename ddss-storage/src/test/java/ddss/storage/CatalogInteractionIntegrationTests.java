@@ -1,6 +1,6 @@
 package ddss.storage;
 
-import ddss.storage.domain.AvailableMegabytesNumber;
+import ddss.common.dto.AvailableMegabytesNumber;
 import org.flywaydb.test.annotation.FlywayTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

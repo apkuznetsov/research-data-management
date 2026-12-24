@@ -1,8 +1,8 @@
 package ddss.device.simulation;
 
 import com.google.protobuf.InvalidProtocolBufferException;
-import ddss.device.domain.Data;
-import ddss.device.proto.SensorsData;
+import ddss.common.dto.Data;
+import ddss.common.proto.SensorsData;
 
 public class DeviceSimulation {
 

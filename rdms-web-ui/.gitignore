@@ -2,3 +2,8 @@
 */bin/
 */obj/
 */wwwroot/lib/
+
+# Local dev configuration and runtime output (not for VCS)
+WebApp/appsettings.Development.json
+WebApp/appsettings.Development.json.bak
+experiments-data/

@@ -1,7 +1,7 @@
 package ddss.storage.api;
 
 import ddss.storage.data.DepositRepository;
-import ddss.storage.domain.Data;
+import ddss.common.dto.Data;
 import ddss.storage.domain.Deposit;
 import ddss.storage.domain.CatalogUser;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -36,7 +36,7 @@ public class CatalogUser implements UserDetails {
     @Length(max = 256)
     private String about;
     @Column(name = "ip_address", nullable = false)
-    @Length(max = 15)
+    @Length(max = 63)
     private String ipAddress;
     @Column(name = "port", nullable = false)
     private short port;

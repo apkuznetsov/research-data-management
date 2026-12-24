@@ -1,0 +1,21 @@
+# Line endings and binary detection (see PLAN-improvements.md, phase 0)
+* text=auto eol=lf
+
+# Windows-only text files keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sln text eol=crlf
+*.csproj text eol=crlf
+
+# POSIX scripts must stay LF
+*.sh text eol=lf
+
+# Binary formats — never touch content
+*.pdf -text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.ico -text
+*.mdj -text
+*.bmpr -text
+*.jar -text

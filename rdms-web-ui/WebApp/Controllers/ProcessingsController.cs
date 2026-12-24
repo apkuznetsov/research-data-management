@@ -19,11 +19,6 @@ namespace Webapp.Controllers
         {
             var processings = db.Processings.Select(m => new ProcessingNameViewModel { ProcessingId = m.ProcessingId, Name = m.Name }).ToList();
 
-            if (processings == null)
-            {
-                return NotFound();
-            }
-
             return View(processings);
         }
     }

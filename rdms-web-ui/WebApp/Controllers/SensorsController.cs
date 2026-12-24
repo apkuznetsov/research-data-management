@@ -49,7 +49,7 @@ namespace Webapp.Controllers
                     CommunicationProtocolName = m.CommunicationProtocol.ProtocolName,
                     IpAddress = m.IpAddress,
                     Port = m.Port
-                }).FirstOrDefaultAsync(m => m.SensorId == id).ConfigureAwait(true);
+                }).FirstOrDefaultAsync(m => m.SensorId == id);
 
             if (sensorVm == null)
             {
@@ -84,7 +84,7 @@ namespace Webapp.Controllers
                 };
 
                 _context.Add(newDatatype);
-                await _context.SaveChangesAsync().ConfigureAwait(true);
+                await _context.SaveChangesAsync();
 
                 Sensors newSensor = new Sensors
                 {
@@ -98,7 +98,7 @@ namespace Webapp.Controllers
                 };
 
                 _context.Add(newSensor);
-                await _context.SaveChangesAsync().ConfigureAwait(true);
+                await _context.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
@@ -131,7 +131,7 @@ namespace Webapp.Controllers
                     CommunicationProtocolId = m.CommunicationProtocolId,
                     IpAddress = m.IpAddress,
                     Port = m.Port
-                }).FirstOrDefaultAsync(m => m.SensorId == id).ConfigureAwait(true);
+                }).FirstOrDefaultAsync(m => m.SensorId == id);
 
             if (sensor == null)
             {
@@ -159,7 +159,7 @@ namespace Webapp.Controllers
                 try
                 {
                     _context.Update(sensor);
-                    await _context.SaveChangesAsync().ConfigureAwait(true);
+                    await _context.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -198,7 +198,7 @@ namespace Webapp.Controllers
                     CommunicationProtocolName = m.CommunicationProtocol.ProtocolName,
                     IpAddress = m.IpAddress,
                     Port = m.Port
-                }).FirstOrDefaultAsync(m => m.SensorId == id).ConfigureAwait(true);
+                }).FirstOrDefaultAsync(m => m.SensorId == id);
 
             if (sensorVm == null)
             {
@@ -213,9 +213,9 @@ namespace Webapp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var sensors = await _context.Sensors.FindAsync(id).ConfigureAwait(true);
+            var sensors = await _context.Sensors.FindAsync(id);
             _context.Sensors.Remove(sensors);
-            await _context.SaveChangesAsync().ConfigureAwait(true);
+            await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }

@@ -1,35 +1,22 @@
 package ddss.catalog.security;
 
 import ddss.catalog.domain.CatalogUser;
-import lombok.Data;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-@Data
-public class RegistrationForm {
-
-    private String username;
-    private String password;
-    private String about;
-    private String ipAddress;
-    private short port;
-    private boolean isStorage;
+/** Catalog-specific registration form: adds persistence mapping on top of the shared DTO. */
+public class RegistrationForm extends ddss.common.security.RegistrationForm {
 
     public RegistrationForm() {
     }
 
     public RegistrationForm(String username, String password, String about,
                             String ipAddress, short port, boolean isStorage) {
-        this.username = username;
-        this.password = password;
-        this.about = about;
-        this.ipAddress = ipAddress;
-        this.port = port;
-        this.isStorage = isStorage;
+        super(username, password, about, ipAddress, port, isStorage);
     }
 
     public CatalogUser toDeviceUser(PasswordEncoder passwordEncoder) {
         return new CatalogUser(
-                username, passwordEncoder.encode(password), about,
-                ipAddress, port, isStorage);
+                getUsername(), passwordEncoder.encode(getPassword()), getAbout(),
+                getIpAddress(), getPort(), isStorage());
     }
 }

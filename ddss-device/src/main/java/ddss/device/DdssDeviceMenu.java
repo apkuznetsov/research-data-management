@@ -1,8 +1,8 @@
 package ddss.device;
 
-import ddss.device.domain.CatalogRecord;
-import ddss.device.domain.CatalogStorage;
-import ddss.device.domain.Data;
+import ddss.common.dto.CatalogRecordDto;
+import ddss.common.dto.CatalogStorageDto;
+import ddss.common.dto.Data;
 import ddss.device.simulation.DeviceSimulation;
 
 import java.util.List;
@@ -107,7 +107,7 @@ public class DdssDeviceMenu {
     }
 
     private static void menuGetRecordById() {
-        CatalogRecord catalogRecord = getRecordById(catalogRecordId, username, password);
+        CatalogRecordDto catalogRecord = getRecordById(catalogRecordId, username, password);
         System.out.println("Номер ...... " + catalogRecord.getId());
         System.out.println("Описание ... " + catalogRecord.getAbout());
         System.out.println("Схема ...... " + catalogRecord.getProtoScheme());
@@ -116,7 +116,7 @@ public class DdssDeviceMenu {
     }
 
     private static void menuGetStorageToUpload() {
-        CatalogStorage storageToUpload = getStorageToUpload(catalogRecordId, username, password);
+        CatalogStorageDto storageToUpload = getStorageToUpload(catalogRecordId, username, password);
         storageToUploadAddress = storageToUpload.toString();
         print(storageToUpload);
     }
@@ -131,7 +131,7 @@ public class DdssDeviceMenu {
     }
 
     private static void menuGetStorageToDownload() {
-        CatalogStorage storageToDownload = getStorageToDownload(catalogRecordId, username, password);
+        CatalogStorageDto storageToDownload = getStorageToDownload(catalogRecordId, username, password);
         storageToDownloadAddress = storageToDownload.toString();
         print(storageToDownload);
     }
@@ -186,10 +186,10 @@ public class DdssDeviceMenu {
         menuDownloadAllData();
     }
 
-    private static void print(CatalogStorage storage) {
+    private static void print(CatalogStorageDto storage) {
         System.out.println("Номер ....... " + storage.getId());
         System.out.println("Описание .... " + storage.getAbout());
-        System.out.println("IP-адресс ... " + storage.getIpAddress());
+        System.out.println("IP-адрес ... " + storage.getIpAddress());
         System.out.println("Порт ........ " + storage.getPort());
         System.out.println();
     }

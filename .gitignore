@@ -1,6 +1,5 @@
 HELP.md
 target/
-!.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -32,6 +31,11 @@ build/
 ### VS Code ###
 .vscode/
 
-*/.mvn/wrapper/
-
 *.jar
+
+### Local secrets / env files ###
+.env
+
+### Local deployment env files (created from *.env.example) ###
+ddss-deployment/**/vars-*.env
+!ddss-deployment/**/vars-*.env.example

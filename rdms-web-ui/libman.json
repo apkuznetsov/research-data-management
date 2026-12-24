@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "defaultProvider": "unpkg",
+  "libraries": [
+    {
+      "library": "jquery@3.6.4",
+      "destination": "WebApp/wwwroot/lib/jquery",
+      "files": ["dist/jquery.min.js"]
+    },
+    {
+      "library": "bootstrap@4.6.2",
+      "destination": "WebApp/wwwroot/lib/bootstrap",
+      "files": ["dist/css/bootstrap.min.css", "dist/js/bootstrap.bundle.min.js"]
+    },
+    {
+      "library": "jquery-validation@1.19.5",
+      "destination": "WebApp/wwwroot/lib/jquery-validation",
+      "files": ["dist/jquery.validate.min.js"]
+    },
+    {
+      "library": "jquery-validation-unobtrusive@3.2.12",
+      "destination": "WebApp/wwwroot/lib/jquery-validation-unobtrusive",
+      "files": ["dist/jquery.validate.unobtrusive.min.js"]
+    }
+  ]
+}

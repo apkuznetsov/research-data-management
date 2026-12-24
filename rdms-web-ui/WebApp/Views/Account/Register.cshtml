@@ -1,4 +1,4 @@
-﻿@model Webapp.Models.RegisterViewModel
+﻿@model Webapp.Models.Account.RegisterViewModel
 
 @{
     ViewData["Title"] = "Регистрация";
@@ -14,7 +14,7 @@
 
             <div class="form-group">
                 <label asp-for="Email" class="control-label">Введите эл. почту</label><br />
-                <input type="text" asp-for="Email" class="form-control" />
+                <input type="email" asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger" />
             </div>
 

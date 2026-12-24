@@ -1,0 +1,7 @@
+.git
+**/target
+about-rdms
+rdms-web-ui/docs
+rdms-web-ui/scripts
+**/docs
+*.md

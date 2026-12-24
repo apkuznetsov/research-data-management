@@ -1,10 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Webapp.Helpers;
 using Webapp.Models;
 using Webapp.Models.Experiments;
 using WebappDb;
@@ -21,21 +21,21 @@ namespace Webapp.Controllers
         }
 
         // GET: Experiments
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1305:Укажите IFormatProvider", Justification = "<Ожидание>")]
         public IActionResult Index()
         {
-            // SELECT "ExperimentId", "Name" FROM experiments WHERE "ExperimentId" = Any (SELECT "ExperimentId" FROM user_experiments WHERE "UserId" = 122);
+            var currentUserId = User.GetUserId();
+
             var userExperimentsNames = db.Experiments.
-                Where(e => db.UserExperiments.Any(ue => ue.UserId == GetCurrUserId() && ue.ExperimentId == e.ExperimentId)).
+                Where(e => db.UserExperiments.Any(ue => ue.UserId == currentUserId && ue.ExperimentId == e.ExperimentId)).
                 Select(e => new ExperimentNameViewModel { ExperimentId = e.ExperimentId, Name = e.Name }).ToList();
 
             return View(userExperimentsNames);
         }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1305:Укажите IFormatProvider", Justification = "<Ожидание>")]
-        private int GetCurrUserId()
+        private bool DoesUserHaveAccess(int experimentId)
         {
-            return Convert.ToInt32(User.Claims.FirstOrDefault(x => x.Type == "UserId")?.Value);
+            var currentUserId = User.GetUserId();
+            return db.UserExperiments.Any(ue => ue.UserId == currentUserId && ue.ExperimentId == experimentId);
         }
 
         // GET: Experiments/Details/5
@@ -53,15 +53,15 @@ namespace Webapp.Controllers
                     Name = m.Name,
                     Metadata = m.Metadata,
                     CreatedAt = m.CreatedAt
-                }).FirstOrDefaultAsync(m => m.ExperimentId == id).ConfigureAwait(true);
+                }).FirstOrDefaultAsync(m => m.ExperimentId == id);
 
-            if (experimentVm == null)
+            if (experimentVm == null || !DoesUserHaveAccess(experimentVm.ExperimentId))
             {
                 return NotFound();
             }
 
-            experimentVm.ExperimentSensorId = db.ExperimentSensors.FirstOrDefault(m => m.ExperimentId == experimentVm.ExperimentId).SensorId;
-            experimentVm.ExperimentSensorName = db.Sensors.FirstOrDefault(m => m.SensorId == experimentVm.ExperimentSensorId).Name;
+            experimentVm.ExperimentSensorId = db.ExperimentSensors.FirstOrDefault(m => m.ExperimentId == experimentVm.ExperimentId)?.SensorId ?? 0;
+            experimentVm.ExperimentSensorName = db.Sensors.FirstOrDefault(m => m.SensorId == experimentVm.ExperimentSensorId)?.Name;
 
             return View(experimentVm);
         }
@@ -89,11 +89,11 @@ namespace Webapp.Controllers
                 {
                     Name = experimentVm.Name,
                     Metadata = experimentVm.Metadata,
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 db.Add(experiment);
-                await db.SaveChangesAsync().ConfigureAwait(true);
+                await db.SaveChangesAsync();
 
                 ExperimentSensors experimentSensor = new ExperimentSensors
                 {
@@ -102,16 +102,16 @@ namespace Webapp.Controllers
                 };
 
                 db.Add(experimentSensor);
-                await db.SaveChangesAsync().ConfigureAwait(true);
+                await db.SaveChangesAsync();
 
                 UserExperiments userExperiment = new UserExperiments
                 {
-                    UserId = GetCurrUserId(),
+                    UserId = User.GetUserId(),
                     ExperimentId = experiment.ExperimentId
                 };
 
                 db.Add(userExperiment);
-                await db.SaveChangesAsync().ConfigureAwait(true);
+                await db.SaveChangesAsync();
 
                 return RedirectToAction(nameof(Index));
             }
@@ -133,21 +133,26 @@ namespace Webapp.Controllers
                 return NotFound();
             }
 
+            if (!DoesUserHaveAccess(id.Value))
+            {
+                return NotFound();
+            }
+
             ExperimentEditViewModel experimentVm = await db.Experiments.Select(m =>
             new ExperimentEditViewModel
             {
                 ExperimentId = m.ExperimentId,
                 Name = m.Name,
                 Metadata = m.Metadata
-            }).FirstOrDefaultAsync(m => m.ExperimentId == id).ConfigureAwait(true);
+            }).FirstOrDefaultAsync(m => m.ExperimentId == id);
 
             if (experimentVm == null)
             {
                 return NotFound();
             }
 
-            experimentVm.ExperimentSensorId = db.ExperimentSensors.FirstOrDefault(m => m.ExperimentId == experimentVm.ExperimentId).SensorId;
-            experimentVm.ExperimentSensorName = db.Sensors.FirstOrDefault(m => m.SensorId == experimentVm.ExperimentSensorId).Name;
+            experimentVm.ExperimentSensorId = db.ExperimentSensors.FirstOrDefault(m => m.ExperimentId == experimentVm.ExperimentId)?.SensorId ?? 0;
+            experimentVm.ExperimentSensorName = db.Sensors.FirstOrDefault(m => m.SensorId == experimentVm.ExperimentSensorId)?.Name;
 
             return View(experimentVm);
         }
@@ -163,12 +168,17 @@ namespace Webapp.Controllers
                 return NotFound();
             }
 
+            if (!DoesUserHaveAccess(experiment.ExperimentId))
+            {
+                return NotFound();
+            }
+
             if (ModelState.IsValid)
             {
                 try
                 {
                     db.Update(experiment);
-                    await db.SaveChangesAsync().ConfigureAwait(true);
+                    await db.SaveChangesAsync();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -195,6 +205,11 @@ namespace Webapp.Controllers
                 return NotFound();
             }
 
+            if (!DoesUserHaveAccess(id.Value))
+            {
+                return NotFound();
+            }
+
             ExperimentDeleteViewModel experimentVm = await db.Experiments.Select(m =>
                 new ExperimentDeleteViewModel
                 {
@@ -202,15 +217,15 @@ namespace Webapp.Controllers
                     Name = m.Name,
                     Metadata = m.Metadata,
                     CreatedAt = m.CreatedAt
-                }).FirstOrDefaultAsync(m => m.ExperimentId == id).ConfigureAwait(true);
+                }).FirstOrDefaultAsync(m => m.ExperimentId == id);
 
             if (experimentVm == null)
             {
                 return NotFound();
             }
 
-            experimentVm.ExperimentSensorId = db.ExperimentSensors.FirstOrDefault(m => m.ExperimentId == experimentVm.ExperimentId).SensorId;
-            experimentVm.ExperimentSensorName = db.Sensors.FirstOrDefault(m => m.SensorId == experimentVm.ExperimentSensorId).Name;
+            experimentVm.ExperimentSensorId = db.ExperimentSensors.FirstOrDefault(m => m.ExperimentId == experimentVm.ExperimentId)?.SensorId ?? 0;
+            experimentVm.ExperimentSensorName = db.Sensors.FirstOrDefault(m => m.SensorId == experimentVm.ExperimentSensorId)?.Name;
 
             return View(experimentVm);
         }
@@ -220,17 +235,22 @@ namespace Webapp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (!DoesUserHaveAccess(id))
+            {
+                return NotFound();
+            }
+
             var userExperiment = db.UserExperiments.Where(m => m.ExperimentId == id);
             db.UserExperiments.RemoveRange(userExperiment);
-            await db.SaveChangesAsync().ConfigureAwait(true);
+            await db.SaveChangesAsync();
 
             var experimentSensor = db.ExperimentSensors.Where(m => m.ExperimentId == id);
             db.ExperimentSensors.RemoveRange(experimentSensor);
-            await db.SaveChangesAsync().ConfigureAwait(true);
+            await db.SaveChangesAsync();
 
-            var experiment = await db.Experiments.FindAsync(id).ConfigureAwait(true);
+            var experiment = await db.Experiments.FindAsync(id);
             db.Experiments.Remove(experiment);
-            await db.SaveChangesAsync().ConfigureAwait(true);
+            await db.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
